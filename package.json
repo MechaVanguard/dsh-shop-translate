@@ -1,0 +1,83 @@
+{
+    "name":  "dsh-shop-translate",
+    "version":  "0.1.0",
+    "description":  "Translate plugin shop summaries and built-in plugin descriptions in DeepSeek Harness, with any target language, a configurable model route and an md5 disk cache.",
+    "license":  "Apache-2.0",
+    "private":  false,
+    "type":  "module",
+    "main":  "./index.mjs",
+    "exports":  {
+                    ".":  {
+                              "default":  "./index.mjs"
+                          },
+                    "./typert":  {
+                                     "default":  "./typert.host.mjs"
+                                 },
+                    "./client":  {
+                                     "default":  "./client/index.js"
+                                 },
+                    "./cordis.patch.yml":  "./cordis.patch.yml",
+                    "./package.json":  "./package.json",
+                    "./locale/*.json":  "./locale/*.json",
+                    "./icon":  "./icon.svg"
+                },
+    "dsh":  {
+                "manifestVersion":  1,
+                "bundle":  {
+                               "patch":  "./cordis.patch.yml"
+                           },
+                "client":  {
+                               "platform":  "web",
+                               "inject":  [
+                                              "@deepseek-ai/dsh-api-remotes"
+                                          ]
+                           }
+            },
+    "dependencies":  {
+                         "zod":  "4.4.3"
+                     },
+    "peerDependencies":  {
+                             "@deepseek-ai/cordis":  "^4.0.5-alpha.1",
+                             "@deepseek-ai/dsh-llm":  "\u003e=0.2.1-0 \u003c0.3.0 || \u003e=0.2.2-0 \u003c0.3.0 || \u003e=0.2.3-0 \u003c0.3.0-0",
+                             "@deepseek-ai/dsh-session":  "\u003e=0.2.1-0 \u003c0.3.0 || \u003e=0.2.2-0 \u003c0.3.0 || \u003e=0.2.3-0 \u003c0.3.0-0",
+                             "@deepseek-ai/dsh-typert-protocol":  "\u003e=0.2.1-0 \u003c0.3.0 || \u003e=0.2.2-0 \u003c0.3.0 || \u003e=0.2.3-0 \u003c0.3.0-0",
+                             "@deepseek-ai/schemastery":  "^3.18.5-alpha.1"
+                         },
+    "engines":  {
+                    "node":  "^22.19.0 || \u003e=24.0.0",
+                    "dsh":  "\u003e=0.2.1-0 \u003c0.3.0 || \u003e=0.2.2-0 \u003c0.3.0 || \u003e=0.2.3-0 \u003c0.3.0-0"
+                },
+    "author":  "MechaVanguard",
+    "keywords":  [
+                     "dsh",
+                     "dsh-plugin",
+                     "deepseek-harness",
+                     "translation",
+                     "i18n",
+                     "shop",
+                     "md5",
+                     "cache",
+                     "dom"
+                 ],
+    "files":  [
+                  "index.mjs",
+                  "typert.host.mjs",
+                  "lib",
+                  "client",
+                  "cordis.patch.yml",
+                  "icon.svg",
+                  "README.md",
+                  "README.en.md",
+                  "LICENSE",
+                  "locale"
+              ],
+    "icon":  "icon.svg",
+    "repository":  {
+                       "type":  "git",
+                       "url":  "git+https://github.com/MechaVanguard/dsh-shop-translate.git"
+                   },
+    "bugs":  {
+                 "url":  "https://github.com/MechaVanguard/dsh-shop-translate/issues"
+             },
+    "homepage":  "https://github.com/MechaVanguard/dsh-shop-translate#readme"
+}

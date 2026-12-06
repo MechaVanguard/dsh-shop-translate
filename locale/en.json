@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Shop translate",
+    "description": "Translates plugin shop summaries and built-in plugin descriptions into your language with your own model route. An md5 cache keeps unchanged text instant, and a low-intensity cache-file repair pass fixes leftovers in the background."
+  }
+}

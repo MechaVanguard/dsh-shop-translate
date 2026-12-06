@@ -1,0 +1,23 @@
+# dsh-shop-translate bundle patch: mount the shop-only translation service.
+#
+# The browser half only looks at shop card summary nodes and translates the
+# visible text; this row starts the host service that resolves the model route.
+- insert:
+    - id: dsh-shop-translate
+      name: dsh-shop-translate
+      config:
+        enabled: true
+        # Target language for shop summaries. Kept explicit so the plugin works
+        # even when the UI locale is English.
+        targetLang: zh
+        # Optional explicit route. Both or neither; empty inherits the newest
+        # request/header recorded by a live session.
+        provider: ''
+        model: ''
+        maxSegments: 12
+        maxChars: 3000
+        timeoutMs: 60000
+        # Per-segment retries when a translation drops a ⟦n⟧ placeholder.
+        retries: 2
+        reasoningEffort: off
+        glossary: []
