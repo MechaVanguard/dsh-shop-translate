@@ -134,6 +134,8 @@ window.__ModuleLoader__.load({
     var CACHE_KEY = 'dsh-shop-translate:cache:v2-md5'
     var CACHE_LIMIT = 4000
     var cache = loadCache()
+    // Own-output guard shared by the module-level selector helpers.
+    var applied = new WeakMap()
     function entryTranslation(entry) {
       return entry !== null && typeof entry === 'object' && typeof entry.translation === 'string' ? entry.translation : ''
     }
@@ -228,15 +230,19 @@ window.__ModuleLoader__.load({
       }
       return false
     }
-    function cjkRatio(text) {
-      var cjk = 0
-      for (var i = 0; i < text.length; i += 1) {
-        var code = text.charCodeAt(i)
-        if (code >= 0x4e00 && code <= 0x9fff) cjk += 1
-      }
-      return cjk / Math.max(1, text.length)
+    // Script detection must ignore spaces, punctuation, digits and URLs.
+    // The old cjk/len ratio misread mixed Chinese descriptions containing
+    // product names and links (e.g. "OpenRouter 的 agent 工具。在此加入社区：https://…")
+    // as Latin, so they were translated into another Chinese variant, and the
+    // MutationObserver then re-read that variant and translated it again.
+    function scriptOf(text) {
+      var clean = String(text).replace(/https?:\/\/\S+/gi, ' ')
+      var cjk = (clean.match(/[\u4e00-\u9fff]/g) || []).length
+      var latin = (clean.match(/[A-Za-z]/g) || []).length
+      var total = cjk + latin
+      if (total === 0) return 'latin'
+      return cjk / total > 0.15 ? 'cjk' : 'latin'
     }
-    function scriptOf(text) { return cjkRatio(text) > 0.3 ? 'cjk' : 'latin' }
     function targetScriptOf(lang) { return /^(zh|ja|ko)/i.test(String(lang || '')) ? 'cjk' : 'latin' }
     function hasProse(text) {
       var latinWords = text.match(/[A-Za-z]{2,}/g)
@@ -249,12 +255,21 @@ window.__ModuleLoader__.load({
       if (scriptOf(text) === targetScriptOf(targetLang)) return false
       return hasProse(text)
     }
+    function looksLikeTargetLanguage(text, targetLang) {
+      if (targetScriptOf(targetLang) !== 'cjk') return false
+      var clean = String(text).replace(/https?:\/\/\S+/gi, ' ')
+      var cjk = (clean.match(/[\u4e00-\u9fff]/g) || []).length
+      var latin = (clean.match(/[A-Za-z]/g) || []).length
+      var total = cjk + latin
+      return cjk >= 3 && total > 0 && cjk / total > 0.15
+    }
     function isDescriptionToken(el) {
       var className = el.getAttribute('class')
-      if (!className || className.indexOf('cardDescription') < 0) return false
+      if (!className || (className.indexOf('cardDescription') < 0 && className.indexOf('cardDesc') < 0)) return false
       var tokens = className.split(/\s+/)
       for (var i = 0; i < tokens.length; i += 1) {
         if (tokens[i].length > 15 && tokens[i].slice(-15) === 'cardDescription') return true
+        if (tokens[i].length > 8 && tokens[i].slice(-8) === 'cardDesc') return true
       }
       return false
     }
@@ -262,12 +277,14 @@ window.__ModuleLoader__.load({
       return document.querySelector('[class*="shelfBody"]') !== null || document.querySelector('[class*="pageTitle"]') !== null
     }
     function pluginPagePresent() {
-      return document.querySelector('[data-plugin-entry]') !== null
+      return document.querySelector('[data-plugin-entry]') !== null || document.querySelector('span[class*="cardDesc"]') !== null
     }
     function pushTarget(result, el, targetLang) {
       if (el.children.length > 0) return
       if (el.closest('input, textarea, [contenteditable], [role="textbox"], input[type="search"]')) return
       var text = (el.textContent || '').trim()
+      if (looksLikeTargetLanguage(text, targetLang)) return
+      if (applied.get(el) === text) return
       if (!wantsTranslation(text, targetLang)) return
       result.push({ el: el, text: text })
     }
@@ -283,7 +300,7 @@ window.__ModuleLoader__.load({
         }
       }
       if (pluginPagePresent()) {
-        var descriptions = document.querySelectorAll('span[class*="cardDescription"]')
+        var descriptions = document.querySelectorAll('span[class*="cardDescription"], span[class*="cardDesc"]')
         for (var d = 0; d < descriptions.length; d += 1) {
           if (!isDescriptionToken(descriptions[d])) continue
           pushTarget(result, descriptions[d], targetLang)
@@ -327,12 +344,16 @@ window.__ModuleLoader__.load({
         function applyText(el, value) {
           if (!originals.has(el)) originals.set(el, el.textContent)
           if (el.textContent !== value) el.textContent = value
+          // Remember our own output: the observer fires on this write, and a
+          // later scan must not treat the translated text as a new source.
+          applied.set(el, value)
         }
         function restoreAll() {
           originals.forEach(function (original, el) {
             if (el && el.isConnected) el.textContent = original
           })
           originals.clear()
+          applied = new WeakMap()
         }
 
         async function translatePending(pending) {

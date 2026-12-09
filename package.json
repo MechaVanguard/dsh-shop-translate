@@ -1,6 +1,6 @@
 {
     "name":  "dsh-shop-translate",
-    "version":  "0.1.0",
+    "version":  "0.1.1",
     "description":  "Translate plugin shop summaries and built-in plugin descriptions in DeepSeek Harness, with any target language, a configurable model route and an md5 disk cache.",
     "license":  "Apache-2.0",
     "private":  false,
